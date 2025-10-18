@@ -1,0 +1,85 @@
+# Default ignored files
+import java.util.Random;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[ ] args) {
+        int step = 0;
+        int sizeBoard = 5;
+        Person person = new Person(sizeBoard);
+        String monster = "\uD83E\uDDDF\u200D";
+        String castle = "\uD83C\uDFF0";
+        int castleY = 1;
+        Random random = new Random();
+        int castleX = 1 + random.nextInt(sizeBoard);
+        String leftBlock = " | ";
+        String rightBlock = " |";
+        String wall = " + —— + —— + —— + —— + —— + ";
+        int count_monster = sizeBoard * sizeBoard - sizeBoard - 1;
+        String[ ][ ] board = new String[sizeBoard][sizeBoard];
+        for (int y = 1; y <= sizeBoard; y++) {
+            for (int x = 1; x <= sizeBoard; x++) {
+                board[y - 1][x - 1] = "  ";
+            }
+        }
+        board[castleY - 1][castleX - 1] = castle;
+        board[person.y - 1][person.x - 1] = person.image;
+        int monsterX, monsterY;
+        for (int i = 0; i <= count_monster; i++) {
+            monsterX = 1 + random.nextInt(sizeBoard);
+            monsterY = 1 + random.nextInt(sizeBoard);
+            if (!(monsterX == castleX && monsterY == castleY) && !(monsterX == person.x && monsterY == person.y)){
+                board[monsterY - 1][monsterX - 1] = monster;
+            }
+        }
+        System.out.println("Привет! Ты готов начать играть в игру? (Напиши: ДА или НЕТ)");
+        Scanner scanner = new Scanner(System.in);
+        String answer = scanner.nextLine();
+        System.out.println("Ваш ответ:\t" + answer);
+        switch (answer) {
+            case "ДА":
+                System.out.println("Выбери сложность игры (от 1 до 5):");
+                int difficultGame = scanner.nextInt();
+                System.out.println("Выбранная сложность:\t" + difficultGame);
+                System.out.println("Количество жизней:\t" + person.live);
+                for (String[] raw : board) {
+                    System.out.println(wall);
+                    for (String col : raw) {
+                        System.out.print(leftBlock);
+                        System.out.print(col);
+                    }
+                    System.out.println(rightBlock);
+                }
+                System.out.println(wall);
+                while ((person.live > 0) && !(castleX == person.x && castleY == person.y)) {
+                    System.out.println("Введите куда будет ходить персонаж (ход возможен только по вертикали и горизонтали на одну клетку;" +
+                            "\nКоординаты персонажа - (x: " + person.x + ", y: " + person.y + "))");
+                    int x = scanner.nextInt();
+                    int y = scanner.nextInt();
+                    if (person.isMoveCorrect(x, y)) {
+                        String next = board[y - 1][x - 1];
+                        if (next.equals("  ")) {
+                            board[person.y - 1][person.x - 1] = "  ";
+                            person.move(x, y);
+                            step++;
+                            System.out.println("Ход корректный; Новые координаты: " + person.x + ", " + person.y +
+                                    "\\nХод номер: " + step);
+                        } else if (next.equals(castle)) {
+                            System.out.println("Вы прошли игру!");
+                            break;
+                        } else {
+                            System.out.println("Решите задачу.");
+                            if (taskMonster(difficultGame)) {
+                                board[person.y - 1][person.x - 1] = "  ";
+                                person.x = x;
+                                person.y = y;
+                                board[person.y - 1][person.x - 1] = person.image;
+                            } else {
+                                person.live--;
+                            }
+                        }
+                    } else {
+                        System.out.println("Некорректный ход");
+                    }
+                    if (person.live <= 0) {
+                        break;
